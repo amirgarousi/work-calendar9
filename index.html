@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="تقویم شمسی ثبت روزهای کاری و محاسبه حقوق">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png">
+<title>تقویم کاری و محاسبه حقوق</title>
+<style>
+:root{color-scheme:dark;--panel:#151f30;--panel2:#1d2a3e;--text:#f3f6fb;--muted:#a8b4c7;--accent:#39c6a2;--line:#2c3b52;--gold:#f3c969}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2c,#090f19);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh;padding:18px 13px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto}header{text-align:center;margin:8px 0 20px}h1{font-size:22px;margin:0 0 7px}.sub{font-size:12px;color:var(--muted);line-height:1.8}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 10px 30px #0002}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:10px}.monthname{font-size:20px;font-weight:800;text-align:center;flex:1}.nav{width:42px;height:42px;border:1px solid #50627b;border-radius:12px;background:#26364c;color:white;font-size:23px}
+.yearline{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}.weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekdays{margin:18px 0 8px}.weekdays div{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
+.days{grid-auto-rows:minmax(48px,1fr)}.day{min-width:0;min-height:48px;border:1px solid #34445c;border-radius:11px;background:var(--panel2);color:var(--text);font:600 15px Tahoma,Arial,sans-serif}.day.empty{visibility:hidden}.day.selected{background:#164d43;border:2px solid var(--accent);color:#8af5d9}.day.today{outline:2px solid var(--gold);outline-offset:1px}.day .tick{display:block;font-size:10px;color:#8af5d9;margin-top:2px}.day.hasnote{box-shadow:0 0 0 1px #f3c969 inset}
+.legend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:5px;vertical-align:middle}.dot.work{background:#39c6a2}.dot.todaydot{background:#f3c969}.dot.notedot{background:#f3c969;border-radius:50%}
+.summarytitle{font-size:15px;font-weight:800;margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:var(--panel2);border:1px solid #304158;border-radius:13px;padding:12px;text-align:center}.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.stat strong{font-size:18px;direction:ltr;display:block}
+.pay{background:linear-gradient(135deg,#123c38,#163044);border:1px solid #287a68;border-radius:15px;padding:16px;text-align:center;margin-top:12px}.pay small{color:#b9d8d2}.pay strong{display:block;color:#70f0ce;font-size:25px;margin-top:8px}
+.controls{display:flex;gap:9px;margin-top:12px}.action{flex:1;border:0;border-radius:11px;padding:12px;font:700 13px Tahoma}.primary{background:var(--accent);color:#08251e}.secondary{background:#2a394f;color:white}
+.notecard{margin-top:14px}.notecard .summarytitle{margin-bottom:10px}.daynote{background:var(--panel2);border:1px solid #3a4c68;border-radius:13px;padding:11px 13px;margin:9px 0;font-size:13px;line-height:1.9}.daynote b{color:#f3c969;font-size:14px}.daynote p{margin:5px 0 0;color:#dbe4f0;white-space:pre-wrap;word-break:break-word}
+.emptynote{color:var(--muted);font-size:12px;text-align:center;line-height:2;padding:6px 0}
+.note{font-size:11px;color:var(--muted);line-height:2;margin:12px 3px}.credit{text-align:center;color:var(--muted);font-size:11px;line-height:2;margin:20px 0 5px}
+@media(max-width:360px){.card{padding:11px}.days{gap:4px}.day{min-height:43px;font-size:13px}.monthname{font-size:18px}}
+</style></head><body><main>
+<header><h1>تقویم کاری و محاسبه حقوق</h1><div class="sub">روزهایی را که سر کار رفته‌اید لمس کنید تا انتخاب شوند.<br>اطلاعات انتخابی روی همین دستگاه ذخیره می‌شود.</div></header>
+<section class="card">
+<div class="monthbar"><button class="nav" id="next" type="button" aria-label="ماه بعد">‹</button><div class="monthname" id="monthName">آذر</div><button class="nav" id="prev" type="button" aria-label="ماه قبل">›</button></div>
+<div class="yearline" id="yearLine">سال ۱۴۰۵</div>
+<div class="weekdays"><div>شنبه</div><div>یکشنبه</div><div>دوشنبه</div><div>سه‌شنبه</div><div>چهارشنبه</div><div>پنجشنبه</div><div>جمعه</div></div>
+<div class="days" id="calendar"></div>
+<div class="legend"><span><i class="dot work"></i>روز کاری انتخاب‌شده</span><span><i class="dot todaydot"></i>امروز</span><span><i class="dot notedot"></i>دارای توضیحات</span></div>
+</section>
+<section class="card">
+<div class="summarytitle" id="summaryTitle">خلاصه آذر ۱۴۰۵</div>
+<div class="stats">
+<div class="stat"><small>روزهای کاری انتخاب‌شده</small><strong id="workCount">۰</strong></div>
+<div class="stat"><small>روزهای ماه</small><strong id="monthDays">۳۰</strong></div>
+
+
+</div>
+<div class="pay"><small>حقوق محاسبه‌شده این ماه</small><strong id="totalPay">۰ تومان</strong></div>
+<div class="controls"><button class="action secondary" id="clearMonth" type="button">پاک کردن این ماه</button><button class="action primary" id="todayBtn" type="button">رفتن به امروز</button></div>
+<div class="controls"><button class="action primary" id="exportPdf" type="button">خروجی تصویر گزارش ماه</button></div>
+</section>
+<section class="card" id="salaryCard">
+<div class="summarytitle">وضعیت پرداخت حقوق این ماه</div>
+<div class="stats">
+<div class="stat"><small>حقوق محاسبه‌شده</small><strong id="earnedPay">۰ تومان</strong></div>
+<div class="stat"><small>مبلغ پرداخت‌شده</small><strong id="paidPay">۰ تومان</strong></div>
+<div class="stat"><small>مانده حقوق</small><strong id="remainingPay">۰ تومان</strong></div>
+<div class="stat"><small>وضعیت تسویه</small><strong id="settlementStatus">تسویه نشده</strong></div>
+</div>
+<div style="margin-top:13px">
+<label for="paidAmount" style="display:block;color:var(--muted);font-size:12px;margin-bottom:7px">مبلغی که تا الان دریافت کرده‌اید (تومان)</label>
+<input id="paidAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 15,000,000" style="width:100%;background:var(--panel2);border:1px solid #34445c;border-radius:12px;color:var(--text);font:14px Tahoma;padding:12px;direction:ltr;text-align:right">
+<div class="note" style="margin:5px 0 0">اعداد هنگام تایپ به‌صورت خودکار هر سه رقم با ویرگول جدا می‌شوند.</div>
+</div>
+<div style="margin-top:12px">
+<label for="salaryNote" style="display:block;color:var(--muted);font-size:12px;margin-bottom:7px">توضیحات پرداخت حقوق</label>
+<textarea id="salaryNote" rows="3" placeholder="مثلاً ۱۰ میلیون در تاریخ ... واریز شد؛ ۵ میلیون باقی مانده..." style="width:100%;background:var(--panel2);border:1px solid #34445c;border-radius:12px;color:var(--text);font:13px Tahoma;line-height:1.9;padding:11px;resize:vertical"></textarea>
+</div>
+<label style="display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--text)">
+<input id="settledCheck" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent)"> حقوق این ماه به‌طور کامل تسویه شده است
+</label>
+<div class="controls"><button class="action primary" id="saveSalary" type="button">ذخیره وضعیت حقوق</button></div>
+<div class="note" style="margin-bottom:0">مبلغ پرداختی و توضیحات برای هر ماه جداگانه ذخیره می‌شود. با انتخاب تسویه، وضعیت آن ماه «تسویه شده» ثبت می‌شود.</div>
+</section>
+<section class="card notecard">
+<div class="summarytitle">توضیحات روزها</div>
+<div class="controls" style="margin-top:0;margin-bottom:12px">
+<select id="noteDay" class="nav" style="width:auto;flex:1;height:44px;font-size:14px;padding:0 10px;background:#26364c;border:1px solid #50627b;border-radius:12px;color:white"></select>
+<button class="action secondary" id="noteDelete" type="button" style="flex:0 0 auto">حذف توضیح</button>
+</div>
+<div class="note" style="margin:0 0 10px">برای تعیین نوع روز کاری، روی روز موردنظر در تقویم بزنید و «کارگاه» یا «پروژه» را انتخاب کنید.</div>
+<textarea id="noteText" rows="3" placeholder="برای روز انتخاب‌شده یادداشت بنویسید؛ مثلا اضافه‌کاری، مرخصی یا مبلغ دریافتی..." style="width:100%;background:var(--panel2);border:1px solid #34445c;border-radius:12px;color:var(--text);font:13px Tahoma,Arial,sans-serif;line-height:1.9;padding:11px;resize:vertical;min-height:86px"></textarea>
+<div id="noteList"></div>
+</section>
+<p class="note">روش محاسبه: روز کارگاه = ۳۰ میلیون تومان ÷ (تعداد روزهای ماه − ۴)؛ روز کار خارج از کارگاه = ۱٬۵۰۰٬۰۰۰ تومان.<br>فروردین تا شهریور ۳۱ روز، مهر تا بهمن ۳۰ روز و اسفند ۲۹ روز در نظر گرفته شده است. برای ثبت یا حذف روز کاری روی شماره همان روز بزنید. توضیحات هر روز را از بخش «توضیحات روزها» وارد کنید.</p>
+<footer class="credit">تقویم هجری شمسی · ثبت روزهای کاری · محاسبه حقوق</footer>
+<footer class="credit"><span style="color:#c7d2e2">تهیه‌شده توسط</span><br><b style="color:#70f0ce;font-size:13px">امیررضا گروسی</b><br><span style="color:#a8b4c7">کارشناس ارشد نقشه‌برداری</span></footer>
+</main>
+<div id="dayTypeModal" style="display:none;position:fixed;inset:0;background:#050b14cc;z-index:1000;align-items:center;justify-content:center;padding:20px">
+ <div style="width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 60px #0008">
+  <div style="font-size:16px;font-weight:800;margin-bottom:6px;text-align:center">نوع فعالیت این روز را انتخاب کن</div>
+  <div id="typeModalDate" style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:16px"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <button type="button" class="action primary" id="chooseSite">کارگاه</button>
+   <button type="button" class="action secondary" id="chooseProject">پروژه</button>
+  </div>
+  <button type="button" id="closeTypeModal" style="display:block;width:100%;margin-top:12px;background:transparent;border:0;color:var(--muted);padding:8px;font:12px Tahoma">بعداً انتخاب می‌کنم</button>
+ </div>
+</div>
+<script>
+const monthNames=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const monthLengths=[31,31,31,31,31,31,30,30,30,30,30,29], money=30000000, storageKey='jalali-work-calendar-v1', notesKey='jalali-work-notes-v1',salaryStorageKey='jalali-work-salary-v1',dayTypesKey='jalali-work-day-types-v1',ownerKey='jalali-work-owner-v1';
+let selected={},notes={},salaryData={},dayTypes={},owner='',viewYear=1405,viewMonth=8;
+try{owner=localStorage.getItem(ownerKey)||''}catch(e){}
+function askOwner(){let n='';do{n=prompt('نام صاحب این گزارش را وارد کنید:',owner||'')}while(n!==null&&!n.trim());if(n===null)return null;owner=n.trim();try{localStorage.setItem(ownerKey,owner)}catch(e){};return owner}
+try{selected=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(e){selected={}}
+try{notes=JSON.parse(localStorage.getItem(notesKey)||'{}')||{}}catch(e){notes={}}
+try{salaryData=JSON.parse(localStorage.getItem(salaryStorageKey)||'{}')||{}}catch(e){salaryData={}}
+try{dayTypes=JSON.parse(localStorage.getItem(dayTypesKey)||'{}')||{}}catch(e){dayTypes={}}
+function faNum(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
+const fmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+function parts(date){const p=fmt.formatToParts(date),g=t=>Number(p.find(x=>x.type===t).value);return{year:g('year'),month:g('month'),day:g('day')}}
+function findGregorianDate(y,m,d){const start=Date.UTC(y+621,2,1,12),end=Date.UTC(y+622,2,25,12);for(let t=start;t<=end;t+=86400000){const date=new Date(t),p=parts(date);if(p.year===y&&p.month===m&&p.day===d)return date}return null}
+function todayJalali(){const n=new Date();return parts(new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),12)))}
+function fa(n){return faNum(n)}
+function key(y,m){return y+'-'+String(m+1).padStart(2,'0')}
+function persist(){localStorage.setItem(storageKey,JSON.stringify(selected))}
+function persistNotes(){localStorage.setItem(notesKey,JSON.stringify(notes))}
+function persistDayTypes(){localStorage.setItem(dayTypesKey,JSON.stringify(dayTypes))}
+function chosen(){return selected[key(viewYear,viewMonth)]||[]}
+function noteKeyOf(d){return key(viewYear,viewMonth)+'#'+d}
+function salaryKey(){return key(viewYear,viewMonth)}
+function monthEarnings(){const days=monthLengths[viewMonth],siteRate=money/(days-4),types=dayTypes[salaryKey()]||{},arr=chosen();return arr.reduce((sum,d)=>sum+(types[d]==='project'||types[d]==='outside'?1500000:siteRate),0)}
+function moneyFa(n){return Math.round(n||0).toLocaleString('fa-IR')+' تومان'}
+function updateSummary(){const count=chosen().length,days=monthLengths[viewMonth],base=days-4,rate=money/base,total=monthEarnings();document.getElementById('workCount').textContent=fa(count);document.getElementById('monthDays').textContent=fa(days);document.getElementById('baseDays').textContent=fa(base);document.getElementById('totalPay').textContent=moneyFa(total);renderSalary()}
+function renderSalary(){const data=salaryData[salaryKey()]||{},earned=monthEarnings(),paid=Number(data.paid)||0,remaining=Math.max(0,earned-paid);document.getElementById('earnedPay').textContent=moneyFa(earned);document.getElementById('paidPay').textContent=moneyFa(paid);document.getElementById('remainingPay').textContent=moneyFa(remaining);document.getElementById('settlementStatus').textContent=data.settled?'تسویه شده':'تسویه نشده';document.getElementById('paidAmount').value=data.paid?formatThousands(data.paid):'';document.getElementById('salaryNote').value=data.note||'';document.getElementById('settledCheck').checked=!!data.settled}
+function renderNotes(){const sel=document.getElementById('noteDay'),days=monthLengths[viewMonth],mk=key(viewYear,viewMonth);
+if(sel.dataset.keep!==mk){sel.dataset.keep=mk;const cur=Number(sel.value)||1;sel.innerHTML='';for(let d=1;d<=days;d++){const o=document.createElement('option');o.value=d;o.textContent=fa(d)+' '+monthNames[viewMonth];sel.appendChild(o)}sel.value=Math.min(cur,days)}
+loadNoteEditor();renderNoteList()}
+function loadNoteEditor(){const el=document.getElementById('noteText'),d=Number(document.getElementById('noteDay').value),t=notes[noteKeyOf(d)]||'';if(document.activeElement!==el)el.value=t}
+function renderNoteList(){const box=document.getElementById('noteList'),days=monthLengths[viewMonth],monthKey=key(viewYear,viewMonth);let html='',any=false;for(let d=1;d<=days;d++){const t=notes[monthKey+'#'+d];if(t&&t.trim()){any=true;html+='<div class="daynote"><b>روز '+fa(d)+'</b><p>'+t.trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</p></div>'}}
+box.innerHTML=any?html:'<div class="emptynote">برای این ماه هنوز توضیحی ثبت نشده است.</div>'}
+function render(){document.getElementById('monthName').textContent=monthNames[viewMonth];document.getElementById('yearLine').textContent='سال '+fa(viewYear);document.getElementById('summaryTitle').textContent='خلاصه '+monthNames[viewMonth]+' '+fa(viewYear);const grid=document.getElementById('calendar');grid.innerHTML='';const first=findGregorianDate(viewYear,viewMonth+1,1),leading=first?(first.getUTCDay()+1)%7:0;for(let i=0;i<leading;i++){const b=document.createElement('div');b.className='day empty';grid.appendChild(b)}const today=todayJalali(),sel=chosen();for(let d=1;d<=monthLengths[viewMonth];d++){const b=document.createElement('button'),yes=sel.includes(d),isToday=today.year===viewYear&&today.month===viewMonth+1&&today.day===d,hasNote=notes[key(viewYear,viewMonth)+'#'+d]&&notes[key(viewYear,viewMonth)+'#'+d].trim();b.type='button';b.className='day'+(yes?' selected':'')+(isToday?' today':'')+(hasNote?' hasnote':'');b.innerHTML=fa(d)+(yes?'<span class="tick">✓ ثبت شد</span>':'');b.setAttribute('aria-pressed',String(yes));b.addEventListener('click',()=>{let a=chosen().slice();const mk=key(viewYear,viewMonth);if(!a.includes(d)){a=a.concat(d).sort((x,y)=>x-y);selected[mk]=a;persist()}document.getElementById('noteDay').value=String(d);loadNoteEditor();render();openTypeModal(d)});grid.appendChild(b)}updateSummary();renderNotes()}
+function move(delta){viewMonth+=delta;if(viewMonth<0){viewMonth=11;viewYear--}if(viewMonth>11){viewMonth=0;viewYear++}render()}
+let activeTypeDay=null;
+function openTypeModal(d){activeTypeDay=d;document.getElementById('typeModalDate').textContent='روز '+fa(d)+' '+monthNames[viewMonth]+' '+fa(viewYear);document.getElementById('dayTypeModal').style.display='flex'}
+function closeTypeModal(){document.getElementById('dayTypeModal').style.display='none'}
+function setDayType(type){if(activeTypeDay===null)return;const mk=salaryKey(),types=dayTypes[mk]||{};types[activeTypeDay]=type;dayTypes[mk]=types;persistDayTypes();closeTypeModal();updateSummary();render()}
+document.getElementById('chooseSite').onclick=()=>setDayType('site');
+document.getElementById('chooseProject').onclick=()=>setDayType('project');
+document.getElementById('closeTypeModal').onclick=closeTypeModal;
+function rawDigits(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'')}
+function formatThousands(v){const digits=rawDigits(v);return digits?Number(digits).toLocaleString('en-US'):''}
+document.getElementById('paidAmount').addEventListener('input',e=>{const el=e.target,old=el.value,pos=el.selectionStart??old.length,before=rawDigits(old.slice(0,pos)).length;el.value=formatThousands(old);let newPos=0,count=0;while(newPos<el.value.length&&count<before){if(/[0-9]/.test(el.value[newPos]))count++;newPos++}el.setSelectionRange(newPos,newPos)});
+document.getElementById('prev').onclick=()=>move(-1);document.getElementById('next').onclick=()=>move(1);
+document.getElementById('todayBtn').onclick=()=>{const t=todayJalali();viewYear=t.year;viewMonth=t.month-1;render()};
+document.getElementById('clearMonth').onclick=()=>{if(confirm('روزهای کاری ثبت‌شده این ماه پاک شوند؟')){delete selected[key(viewYear,viewMonth)];persist();render()}};
+document.getElementById('noteDay').addEventListener('change',loadNoteEditor);
+document.getElementById('saveSalary').onclick=()=>{const paid=Math.max(0,Number(rawDigits(document.getElementById('paidAmount').value))||0),settled=document.getElementById('settledCheck').checked,note=document.getElementById('salaryNote').value;salaryData[salaryKey()]={paid,settled,note};localStorage.setItem(salaryStorageKey,JSON.stringify(salaryData));renderSalary();alert('وضعیت حقوق این ماه ذخیره شد.')};
+document.getElementById('noteText').addEventListener('input',e=>{const d=Number(document.getElementById('noteDay').value),v=e.target.value,k=noteKeyOf(d);if(v.trim())notes[k]=v;else delete notes[k];persistNotes();renderNoteList();render()});
+document.getElementById('noteDelete').onclick=()=>{const d=Number(document.getElementById('noteDay').value);if(notes[noteKeyOf(d)]){delete notes[noteKeyOf(d)];persistNotes();document.getElementById('noteText').value='';renderNoteList();render()}};
+const latinMonths=['Farvardin','Ordibehesht','Khordad','Tir','Mordad','Shahrivar','Mehr','Aban','Azar','Dey','Bahman','Esfand'];
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+function monthStats(){const count=chosen().length,days=monthLengths[viewMonth],base=days-4,rate=money/base,total=monthEarnings();return{count,days,base,rate,total}}
+function wrapLines(ctx,text,maxW){const words=String(text).split(' ');const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+function exportPdf(){const o=askOwner();if(o===null)return;const s=monthStats(),mKey=key(viewYear,viewMonth),days=monthLengths[viewMonth],W=720,M=28,GAP=6,CH=56,c=document.createElement('canvas');c.width=W;c.height=4200;const x=c.getContext('2d');x.direction='rtl';x.textBaseline='alphabetic';
+const g=x.createLinearGradient(0,0,0,4200);g.addColorStop(0,'#101b2c');g.addColorStop(1,'#090f19');x.fillStyle=g;x.fillRect(0,0,W,4200);
+function rr(px,py,pw,ph,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+pw,py,px+pw,py+ph,r);x.arcTo(px+pw,py+ph,px,py+ph,r);x.arcTo(px,py+ph,px,py,r);x.arcTo(px,py,px+pw,py,r);x.closePath()}
+function rline(px,py,pw,ph,r){rr(px,py,pw,ph,r);x.stroke()}
+const cw=(W-2*M-6*GAP)/7,cellX=i=>W-M-(i+1)*cw-i*GAP;
+let y=M;
+x.fillStyle='#f3f6fb';x.font='bold 30px Tahoma';x.textAlign='center';x.fillText('تقویم کاری — '+monthNames[viewMonth]+' '+fa(viewYear),W/2,y+26);y+=52;
+x.fillStyle='#70f0ce';x.font='bold 19px Tahoma';x.fillText('گزارش برای: '+o,W/2,y+22);y+=40;
+const wd=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];x.fillStyle='#a8b4c7';x.font='13px Tahoma';wd.forEach((w,i)=>x.fillText(w,cellX(i)+cw/2,y+14));y+=26;
+const first=findGregorianDate(viewYear,viewMonth+1,1),leading=first?(first.getUTCDay()+1)%7:0,today=todayJalali();
+for(let d=1;d<=days;d++){const idx=leading+d-1,col=idx%7,row=Math.floor(idx/7),px=cellX(col),py=y+row*(CH+GAP),yes=chosen().includes(d),isT=today.year===viewYear&&today.month===viewMonth+1&&today.day===d,hasN=notes[mKey+'#'+d]&&notes[mKey+'#'+d].trim();
+x.fillStyle=yes?'#164d43':'#1d2a3e';rr(px,py,cw,CH,10);x.fill();x.lineWidth=hasN?2.5:1.5;x.strokeStyle=hasN?'#f3c969':(yes?'#39c6a2':'#34445c');x.stroke();
+if(isT){x.lineWidth=2;x.strokeStyle='#f3c969';rline(px,py,cw,CH,10)}
+x.fillStyle=yes?'#8af5d9':'#f3f6fb';x.font='bold 18px Tahoma';x.textAlign='center';x.fillText(fa(d),px+cw/2,py+(yes?CH/2-3:CH/2+6));
+if(yes){x.font='10px Tahoma';x.fillText('✓ ثبت شد',px+cw/2,py+CH/2+15)}}
+y+=Math.ceil((leading+days)/7)*(CH+GAP)+26;
+x.fillStyle='#a8b4c7';x.fillRect(M,y,W-2*M,2);y+=26;
+const payData=salaryData[mKey]||{},stats=[['روزهای کاری انتخاب‌شده',fa(s.count)],['روزهای ماه',fa(s.days)],['حقوق محاسبه‌شده',moneyFa(s.total)],['مبلغ پرداخت‌شده',moneyFa(payData.paid||0)],['مانده حقوق',moneyFa(Math.max(0,s.total-(payData.paid||0)))],['وضعیت تسویه',payData.settled?'تسویه شده':'تسویه نشده']];
+stats.forEach(p=>{x.textAlign='right';x.fillStyle='#a8b4c7';x.font='15px Tahoma';x.fillText(p[0],W-M,y+20);x.fillStyle='#f3f6fb';x.font='bold 15px Tahoma';x.fillText(p[1],M+16,y+20);y+=36});
+const payNote=payData.note||'';if(payNote){x.textAlign='right';x.fillStyle='#f3c969';x.font='bold 17px Tahoma';x.fillText('توضیحات پرداخت حقوق',W-M,y+22);y+=32;x.fillStyle='#dbe4f0';x.font='14px Tahoma';wrapLines(x,payNote,W-2*M).forEach((ln,i)=>x.fillText(ln,W-M,y+18+i*22));y+=wrapLines(x,payNote,W-2*M).length*22+12}
+let hasNotes=false;for(let d=1;d<=days;d++){const n=notes[mKey+'#'+d];if(n&&n.trim()){hasNotes=true;break}}
+if(hasNotes){x.textAlign='right';x.fillStyle='#f3c969';x.font='bold 19px Tahoma';x.fillText('توضیحات روزها',W-M,y+22);y+=36;x.font='15px Tahoma';for(let d=1;d<=days;d++){const n=notes[mKey+'#'+d];if(n&&n.trim()){x.fillStyle='#8af5d9';x.font='bold 15px Tahoma';x.fillText('روز '+fa(d)+':',W-M,y+18);x.fillStyle='#dbe4f0';x.font='15px Tahoma';const ls=wrapLines(x,n,W-2*M-90);ls.forEach((ln,i)=>x.fillText(ln,W-M-90,y+18+i*24));y+=18+ls.length*24+12}}y+=12}
+const contentH=y+M,targetH=Math.round(W*2.0),H=Math.max(targetH,contentH);
+const out=document.createElement('canvas');out.width=W;out.height=H;const ox=out.getContext('2d');const g2=ox.createLinearGradient(0,0,0,H);g2.addColorStop(0,'#101b2c');g2.addColorStop(1,'#090f19');ox.fillStyle=g2;ox.fillRect(0,0,W,H);ox.direction='rtl';ox.drawImage(c,0,0);
+out.toBlob(bl=>download(bl,latinMonths[viewMonth]+'-'+viewYear+'.png'),'image/png')}
+document.getElementById('exportPdf').onclick=exportPdf;
+render();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
